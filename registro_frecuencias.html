@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro de Frecuencias</title>
+<style>
+body{font-family:Arial;background:#f4f6f8;margin:20px}
+.form{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+input,button{padding:8px}
+table{width:100%;border-collapse:collapse;margin-top:15px;background:#fff}
+th,td{border:1px solid #ccc;padding:6px;text-align:center}
+th{background:#e9ecef}
+</style>
+</head>
+<body>
+
+<h2>Registro Colaborativo de Frecuencias</h2>
+
+<div class="form">
+<input id="operador" placeholder="Operador">
+<input id="frecuencia" placeholder="Frecuencia">
+<input id="modo" placeholder="Modo">
+<input id="descripcion" placeholder="Descripción">
+<input id="otros" placeholder="Otros">
+<button onclick="agregar()">Agregar</button>
+</div>
+
+<input id="buscar" placeholder="Buscar..." onkeyup="filtrar()">
+
+<table>
+<thead>
+<tr>
+<th>Fecha</th><th>Operador</th><th>Frecuencia</th><th>Modo</th>
+<th>Descripción</th><th>Otros</th>
+</tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+
+<script>
+const URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AehSKLjdAM0zeoNCPFVYgGV_hHuu4hHz7RLicHi-HEhIftg1x3IYPu7iVN7StgrSRfR9EF_2gXRYjSofhmtiIfq-StdDoJvGwlkAAMHZdaIAyBHD0o8aqMxYTr9wHvhhRbw8uJ8wCVH6cCB5HhZJ3iRrLSlU7VJmQcRpJGnUgf7WL6J4D8eyP_9eZxJ_zalLU-E0uZQDvFoWSDLEaJNgln7qprIbW0UTfcRQ5TZOpvbNeftIO2GPXuI23ydwkWuoCqeZ6iZxhJml56_-2rMbAoOBfQ2feNTTXA&lib=MxpnIGXxJrDGIxPyuB0cDNCFf8KOxNRjy";
+
+function agregar(){
+const d={
+operador:operador.value,
+frecuencia:frecuencia.value,
+modo:modo.value,
+descripcion:descripcion.value,
+otros:otros.value
+};
+fetch(URL,{method:"POST",body:JSON.stringify(d)});
+setTimeout(cargar,500);
+}
+
+function cargar(){
+fetch(URL).then(r=>r.json()).then(data=>{
+tabla.innerHTML="";
+data.forEach(x=>{
+tabla.innerHTML+=`
+<tr>
+<td>${x.fecha}</td><td>${x.operador}</td><td>${x.frecuencia}</td>
+<td>${x.modo}</td><td>${x.descripcion}</td><td>${x.otros}</td>
+</tr>`;
+});
+});
+}
+
+function filtrar(){
+let f=buscar.value.toLowerCase();
+[...tabla.rows].forEach(r=>{
+r.style.display=r.innerText.toLowerCase().includes(f)?"":"none";
+});
+}
+
+cargar();
+</script>
+
+</body>
+</html>
